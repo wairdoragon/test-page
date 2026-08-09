@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pythonゲーム</title>
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+</head>
+<body>
+    <h1>モンスターバトル</h1>
+    <button id="btn">攻撃</button>
+    <div>
+        <p>勇者HP:<span id="player-hp">100</span></p>
+        <p>モンスターHP:<span id="monster-hp">110</span></p>
+    </div>
+    <div id="log">バトル開始！</div>
+    <script type="py">
+        from pyscript import document
+        import random
+
+        class Character:
+            def __init__(self, name, hp, min_atk, max_atk):
+                self.name = name
+                self.hp = hp
+                self.min_atk = min_atk
+                self.max_atk = max_atk
+
+            def attack(self):
+                return random.randint(self.min_atk, self.max_atk)
+            
+            def take_damage(self, damage):
+                self.hp = max(0, self.hp - damage)
+                return self.hp
+
+        player = Character("勇者", 100, 5, 20)
+        monster = Character("魔王", 110, 10, 15)
+
+        is_player_turn = True
+
+        def on_click_action(event):
+            global is_player_turn
+
+            btn = document.querySelector("#btn")
+            log = document.querySelector("#log")
+            
+            if player.hp <= 0 or monster.hp <= 0:
+                return
+
+            if is_player_turn:
+                damage = player.attack()
+                monster.take_damage(damage)
+
+                document.querySelector("#monster-hp").innerText = str(monster.hp)
+
+                if monster.hp <= 0:
+                    log.innerText = f"{player.name}の攻撃！ {monster.name}に{damage}のダメージ！\n{monster.name}を倒した！"
+                    btn.disabled =True
+                    btn.innerText = "終了"
+                else:
+                    log.innerText = f"{player.name}の攻撃！ {monster.name}に{damage}のダメージ！\n次はモンスターのターン"
+                    is_player_turn = False
+
+            else:
+                damage = monster.attack()
+                player.take_damage(damage)
+
+                document.querySelector("#player-hp").innerText = str(player.hp)
+
+                if player.hp <= 0:
+                    log.innerText = f"{monster.name}の攻撃！ {player.name}に{damage}のダメージ！\n{player.name}が倒れてしまった,,,"
+                    btn.disabled =True
+                    btn.innerText = "終了"
+                else:
+                    log.innerText = f"{monster.name}の攻撃！ {player.name}に{damage}のダメージ！\n次はプレイヤーのターン"
+                    is_player_turn = True
+
+
+          
+        document.querySelector("#btn").onclick = on_click_action
+    
+
+    </script>
+</body>
+</html>
